@@ -1,0 +1,34 @@
+# Dependencies
+**/node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Build files
+**/build/
+**/dist/
+
+# Testing
+**/coverage/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Dashboard Git backup
+dashboard/.git_backup/
+
+dashboard/.git_old/
+
+# Old Git repositories and backups
+dashboard/.git_old/
+dashboard/.git_backup/
+frontend/.git_old/
+frontend/.git_backup/
