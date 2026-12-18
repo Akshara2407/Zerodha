@@ -1,7 +1,10 @@
-import React, {useState} from "react";
+
+import React, { useState, useContext } from "react";
 import { Tooltip, Grow } from "@mui/material";
 import { watchlist } from "../data/data";
-import {BarChartOutlined, KeyboardArrowDown, KeyboardArrowUp, MoreHoriz} from "@mui/icons-material";
+import { BarChartOutlined, KeyboardArrowDown, KeyboardArrowUp, MoreHoriz } from "@mui/icons-material";
+
+import GeneralContext from "./GeneralContext";
 
 const WatchList = () => {
   return (
@@ -19,10 +22,9 @@ const WatchList = () => {
       <span className="counts">{watchlist.length}</span>
 
       <ul className="list">
-       {watchlist.map((stock, index) => {
-          return  <WatchListItem stock={stock} key={index}/>;
-        
-       })}
+        {watchlist.map((stock, index) => {
+          return <WatchListItem stock={stock} key={index} />;
+        })}
       </ul>
     </div>
   );
@@ -30,65 +32,67 @@ const WatchList = () => {
 
 export default WatchList;
 
-const WatchListItem = ({stock}) => {
+const WatchListItem = ({ stock }) => {
   const [showWatchlistActions, setShowWatchlistActions] = useState(false);
 
-  const handleMouseEnter = (e)=>{
+  const handleMouseEnter = (e) => {
     setShowWatchlistActions(true);
-  }
+  };
 
-   const handleMouseLeave= (e)=>{
+  const handleMouseLeave = (e) => {
     setShowWatchlistActions(false);
-  }
+  };
 
-  return(
-    <li onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}> 
-       <div className="item">
-         <p className={stock.isDown ? "down" : "up"}>{stock.name}</p>
-         <div className="itemInfo">
+  return (
+    <li onMouseEnter={handleMouseEnter} onMouseLeave={handleMouseLeave}>
+      <div className="item">
+        <p className={stock.isDown ? "down" : "up"}>{stock.name}</p>
+        <div className="itemInfo">
           <span className="percent">{stock.percent}</span>
           {stock.isDown ? (
             <KeyboardArrowDown className="down" />
-
           ) : (
             <KeyboardArrowUp className="up" />
-
           )}
 
           <span className="price">{stock.price}</span>
-         </div>
-       </div>
+        </div>
+      </div>
 
-       {showWatchlistActions && <WatchListActions uid ={stock.name}/>}
-
-
+      {showWatchlistActions && <WatchListActions uid={stock.name} />}
     </li>
-  )
-}
+  );
+};
 
-const WatchListActions = ({uid}) =>{
-  return <span className="actions">
-    <span>
-      <Tooltip title="Buy (B)" placement="top" arrow TransitionComponent={Grow}>
-        <button className="buy">Buy</button>
-      </Tooltip>
+const WatchListActions = ({ uid }) => {
 
-      <Tooltip title="Sell (S)" placement="top" arrow TransitionComponent={Grow}>
-        <button className="sell">Sell</button>
-      </Tooltip>
+  const context = useContext(GeneralContext);
 
-      <Tooltip title="Analytics (A)" placement="top" arrow TransitionComponent={Grow}>
-        <button className="action">
-        <BarChartOutlined className="icon"/>
-        </button>
-      </Tooltip>
+  return (
+    <span className="actions">
+      <span>
+        <Tooltip title="Buy (B)" placement="top" arrow TransitionComponent={Grow}>
+          <button className="buy" onClick={() => context.openBuyWindow(uid)}>
+            Buy
+          </button>
+        </Tooltip>
 
-      <Tooltip title="More" placement="top" arrow TransitionComponent={Grow}>
-        <button className="action">
-        <MoreHoriz className="icon"/>
-        </button>
-      </Tooltip>
+        <Tooltip title="Sell (S)" placement="top" arrow TransitionComponent={Grow}>
+          <button className="sell">Sell</button>
+        </Tooltip>
+
+        <Tooltip title="Analytics (A)" placement="top" arrow TransitionComponent={Grow}>
+          <button className="action">
+            <BarChartOutlined className="icon" />
+          </button>
+        </Tooltip>
+
+        <Tooltip title="More" placement="top" arrow TransitionComponent={Grow}>
+          <button className="action">
+            <MoreHoriz className="icon" />
+          </button>
+        </Tooltip>
+      </span>
     </span>
-  </span>;
-}
-
+  );
+};
