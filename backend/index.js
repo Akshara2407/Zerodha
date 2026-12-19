@@ -8,6 +8,7 @@ const cors = require("cors");
 
 const {HoldingsModel} = require("./model/HoldingsModel");
 const {PositionsModel} = require("./model/PositionsModel");
+const {OrdersModel} = require("./model/OrdersModel")
 
 const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL; 
@@ -202,6 +203,120 @@ app.get('/allHoldings', async(req, res)=>{
 app.get('/allPositions', async(req, res)=>{
   let allPositions = await PositionsModel.find({});
   res.json(allPositions);
+
+});
+
+app.post("/newOrder", async(req, res) =>{
+
+  try{
+
+    let qty = Number(req.body.qty);
+    let price = Number(req.body.price);
+
+    if(!Number.isInteger(qty) || qty <= 0 ||
+       !Number.isFinite(price) || price <= 0){
+      return res.status(400).json({
+        message: "Invalid quantity or price"
+      });
+    }
+
+    let holding = await HoldingsModel.findOne({
+      name: req.body.name
+    });
+
+    if(holding){
+
+      let totalQty = holding.qty + qty;
+
+      let newAvg = (
+        (holding.qty * holding.avg) + (qty * price)
+      ) / totalQty;
+
+      holding.qty = totalQty;
+      holding.avg = newAvg;
+
+      await holding.save();
+
+    }else{
+
+      let newHolding = new HoldingsModel({
+        name: req.body.name,
+        qty: qty,
+        avg: price,
+        price: price,
+        net: "0%",
+        day: "0%",
+      });
+
+      await newHolding.save();
+
+    }
+
+    let newOrder = new OrdersModel({
+      name: req.body.name,
+      qty: qty,
+      price: price,
+      mode: "BUY",
+    });
+
+    await newOrder.save();
+
+    res.status(200).json({
+      message: "Buy order successful"
+    });
+
+  }catch(error){
+
+    res.status(500).json({
+      message: error.message
+    });
+
+  }
+
+});
+
+app.post('/sellOrder', async(req, res) =>{
+
+  let holding = await HoldingsModel.findOne({
+    name: req.body.name
+  });
+
+  if(!holding){
+    return res.status(404).json({
+      message: "Stock not found"
+    });
+  }
+
+  let qty = Number(req.body.qty);
+
+  if(!Number.isInteger(qty) || qty <= 0){
+    return res.status(400).json({
+      message: "Invalid quantity"
+    });
+  }
+
+  if(holding.qty < qty){
+    return res.status(400).json({
+      message: "Insufficient quantity"
+    });
+  }
+
+  holding.qty = holding.qty - qty;
+
+  await holding.save();
+
+  let newOrder = new OrdersModel({
+    name: req.body.name,
+    qty: qty,
+    price: req.body.price,
+    mode: "SELL",
+  });
+
+  await newOrder.save();
+
+  res.status(200).json({
+    message: "Sell order successful"
+  });
 
 });
 

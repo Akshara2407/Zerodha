@@ -1,4 +1,3 @@
-
 import React, { useState, useContext } from "react";
 import { Link } from "react-router-dom";
 
@@ -12,7 +11,7 @@ const BuyActionWindow = ({ uid }) => {
   const [stockQuantity, setStockQuantity] = useState(1);
   const [stockPrice, setStockPrice] = useState(0.0);
 
-  const context = useContext(GeneralContext);
+  const { closeBuyWindow } = useContext(GeneralContext);
 
   const handleBuyClick = () => {
     axios.post("http://localhost:3002/newOrder", {
@@ -22,15 +21,15 @@ const BuyActionWindow = ({ uid }) => {
       mode: "BUY",
     });
 
-    context.closeBuyWindow();
+    closeBuyWindow();
   };
 
   const handleCancelClick = () => {
-    context.closeBuyWindow();
+    closeBuyWindow();
   };
 
   return (
-     <div className="buy-window" id="buy-window" draggable="true">>
+    <div className="container" id="buy-window" draggable="true">
       <div className="regular-order">
         <div className="inputs">
           <fieldset>

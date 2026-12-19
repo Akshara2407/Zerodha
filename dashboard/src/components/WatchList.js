@@ -78,7 +78,7 @@ const WatchListActions = ({ uid }) => {
         </Tooltip>
 
         <Tooltip title="Sell (S)" placement="top" arrow TransitionComponent={Grow}>
-          <button className="sell">Sell</button>
+          <button className="sell" onClick={()=> context.openSellWindow(uid)}>Sell</button>
         </Tooltip>
 
         <Tooltip title="Analytics (A)" placement="top" arrow TransitionComponent={Grow}>
