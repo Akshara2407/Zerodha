@@ -1,4 +1,7 @@
 require('dotenv').config();
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const authMiddleware = require("./middleware/authMiddleware");
 
 const express = require("express");
 
@@ -8,7 +11,8 @@ const cors = require("cors");
 
 const {HoldingsModel} = require("./model/HoldingsModel");
 const {PositionsModel} = require("./model/PositionsModel");
-const {OrdersModel} = require("./model/OrdersModel")
+const {OrdersModel} = require("./model/OrdersModel");
+const { UserModel } = require("./model/UserModel");
 
 const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL; 
@@ -194,19 +198,119 @@ res.send("Done!");
 
 });*/
 
-app.get('/allHoldings', async(req, res)=>{
+
+app.post("/register", async (req, res) => {
+  try{
+
+     const { username, email, password } = req.body;
+  if (!username || !email || !password) {
+    return res.status(400).json({
+        message: "All fields are required"
+    });
+}
+
+const existingUser = await UserModel.findOne({ email });
+
+if (existingUser) {
+    return res.status(409).json({
+        message: "Email already registered"
+    });
+}
+const hashedPassword = await bcrypt.hash(password, 10);
+
+const newUser = new UserModel({
+    username,
+    email,
+    password: hashedPassword
+});
+await newUser.save();
+res.status(201).json({
+    message: "User registered successfully"
+});
+
+  } catch (error) {
+        console.log(error);
+        res.status(500).json({
+            message: "Registration failed",
+        });
+    }
+
+
+ 
+
+});
+
+app.post("/login", async (req, res) => {
+  try{
+
+    const { email, password } = req.body;
+  if (!email || !password) {
+    return res.status(400).json({
+        message: "Email and password are required"
+    });
+}
+
+const user = await UserModel.findOne({ email });
+
+if (!user) {
+    return res.status(404).json({
+        message: "User not found"
+    });
+}
+
+const isPasswordValid = await bcrypt.compare(
+    password,
+    user.password
+);
+
+if (!isPasswordValid) {
+    return res.status(401).json({
+        message: "Invalid password"
+    });
+}
+
+const token = jwt.sign(
+    { userId: user._id },
+    process.env.JWT_SECRET,
+    { expiresIn: "1d" }
+);
+
+res.status(200).json({
+    message: "Login successful",
+    token: token
+});
+
+  } catch (error) {
+        console.log(error);
+        res.status(500).json({
+            message: "Login failed"
+        });
+    }
+  
+
+});
+
+
+
+
+app.get('/allHoldings',authMiddleware, async(req, res)=>{
   let allHoldings = await HoldingsModel.find({});
   res.json(allHoldings);
 
 });
 
-app.get('/allPositions', async(req, res)=>{
-  let allPositions = await PositionsModel.find({});
-  res.json(allPositions);
-
+app.get('/allOrders', authMiddleware, async(req, res) => {
+  try {
+    let allOrders = await OrdersModel.find({});
+    res.json(allOrders);
+  } catch(error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
 });
 
-app.post("/newOrder", async(req, res) =>{
+app.post("/newOrder",authMiddleware, async(req, res) =>{
 
   try{
 
@@ -275,7 +379,7 @@ app.post("/newOrder", async(req, res) =>{
 
 });
 
-app.post('/sellOrder', async(req, res) =>{
+app.post('/sellOrder', authMiddleware,async(req, res) =>{
 
   let holding = await HoldingsModel.findOne({
     name: req.body.name

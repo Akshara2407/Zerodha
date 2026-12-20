@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import {BrowserRouter, Routes, Route} from "react-router-dom";
 import './index.css';
 import Home from './components/Home';
+import Login from "./components/Login";
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
@@ -10,7 +11,8 @@ root.render(
     
     <BrowserRouter>
     <Routes>
-        <Route path="/*" element={<Home />}/>
+        <Route path="/login" element={<Login />} />
+        <Route path="/*" element={<Home />} />
     </Routes>
     
     </BrowserRouter>
