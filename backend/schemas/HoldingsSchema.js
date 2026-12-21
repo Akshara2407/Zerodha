@@ -9,6 +9,12 @@ const HoldingsSchema = new Schema ({
     net: String,
     day: String,
 
+    user: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    }
+
 });
 
 module.exports = {HoldingsSchema};

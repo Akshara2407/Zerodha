@@ -11,6 +11,12 @@ const PositionsSchema = new Schema({
     day: String,
     isLoss: Boolean,
 
+     user: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    }
+
 });
 
 module.exports = {PositionsSchema};

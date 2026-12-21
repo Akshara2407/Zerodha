@@ -7,6 +7,12 @@ const OrdersSchemas = new Schema ({
     price: Number,
     mode: String,
 
+     user: {
+        type: Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    }
+
 });
 
 module.exports = {OrdersSchemas};

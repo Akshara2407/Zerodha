@@ -9,13 +9,13 @@ const mongoose = require("mongoose");
 const bodyParser = require("body-parser");
 const cors = require("cors");
 
-const {HoldingsModel} = require("./model/HoldingsModel");
-const {PositionsModel} = require("./model/PositionsModel");
-const {OrdersModel} = require("./model/OrdersModel");
+const { HoldingsModel } = require("./model/HoldingsModel");
+const { PositionsModel } = require("./model/PositionsModel");
+const { OrdersModel } = require("./model/OrdersModel");
 const { UserModel } = require("./model/UserModel");
 
 const PORT = process.env.PORT || 3002;
-const uri = process.env.MONGO_URL; 
+const uri = process.env.MONGO_URL;
 
 
 
@@ -200,135 +200,153 @@ res.send("Done!");
 
 
 app.post("/register", async (req, res) => {
-  try{
+  try {
 
-     const { username, email, password } = req.body;
-  if (!username || !email || !password) {
-    return res.status(400).json({
+    const { username, email, password } = req.body;
+    if (!username || !email || !password) {
+      return res.status(400).json({
         message: "All fields are required"
-    });
-}
-
-const existingUser = await UserModel.findOne({ email });
-
-if (existingUser) {
-    return res.status(409).json({
-        message: "Email already registered"
-    });
-}
-const hashedPassword = await bcrypt.hash(password, 10);
-
-const newUser = new UserModel({
-    username,
-    email,
-    password: hashedPassword
-});
-await newUser.save();
-res.status(201).json({
-    message: "User registered successfully"
-});
-
-  } catch (error) {
-        console.log(error);
-        res.status(500).json({
-            message: "Registration failed",
-        });
+      });
     }
 
+    const existingUser = await UserModel.findOne({ email });
 
- 
+    if (existingUser) {
+      return res.status(409).json({
+        message: "Email already registered"
+      });
+    }
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const newUser = new UserModel({
+      username,
+      email,
+      password: hashedPassword
+    });
+    await newUser.save();
+    res.status(201).json({
+      message: "User registered successfully"
+    });
+
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      message: "Registration failed",
+    });
+  }
+
+
+
 
 });
 
 app.post("/login", async (req, res) => {
-  try{
+  try {
 
     const { email, password } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({
+    if (!email || !password) {
+      return res.status(400).json({
         message: "Email and password are required"
-    });
-}
+      });
+    }
 
-const user = await UserModel.findOne({ email });
+    const user = await UserModel.findOne({ email });
 
-if (!user) {
-    return res.status(404).json({
+    if (!user) {
+      return res.status(404).json({
         message: "User not found"
-    });
-}
+      });
+    }
 
-const isPasswordValid = await bcrypt.compare(
-    password,
-    user.password
-);
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      user.password
+    );
 
-if (!isPasswordValid) {
-    return res.status(401).json({
+    if (!isPasswordValid) {
+      return res.status(401).json({
         message: "Invalid password"
+      });
+    }
+
+    const token = jwt.sign(
+      { userId: user._id },
+      process.env.JWT_SECRET,
+      { expiresIn: "1d" }
+    );
+
+    res.status(200).json({
+      message: "Login successful",
+      token: token
     });
-}
-
-const token = jwt.sign(
-    { userId: user._id },
-    process.env.JWT_SECRET,
-    { expiresIn: "1d" }
-);
-
-res.status(200).json({
-    message: "Login successful",
-    token: token
-});
 
   } catch (error) {
-        console.log(error);
-        res.status(500).json({
-            message: "Login failed"
-        });
-    }
-  
+    console.log(error);
+    res.status(500).json({
+      message: "Login failed"
+    });
+  }
+
 
 });
 
 
 
 
-app.get('/allHoldings',authMiddleware, async(req, res)=>{
-  let allHoldings = await HoldingsModel.find({});
+app.get('/allHoldings', authMiddleware, async (req, res) => {
+  let allHoldings = await HoldingsModel.find({ user: req.user.userId })
   res.json(allHoldings);
 
 });
 
-app.get('/allOrders', authMiddleware, async(req, res) => {
+app.get('/allOrders', authMiddleware, async (req, res) => {
   try {
-    let allOrders = await OrdersModel.find({});
+    let allOrders = await OrdersModel.find({
+      user: req.user.userId
+    });
     res.json(allOrders);
-  } catch(error) {
+  } catch (error) {
     res.status(500).json({
       message: error.message
     });
   }
 });
 
-app.post("/newOrder",authMiddleware, async(req, res) =>{
+app.get('/allPositions', authMiddleware, async (req, res) => {
+  try {
+    let allPositions = await PositionsModel.find({
+      user: req.user.userId
+    });
 
-  try{
+    res.json(allPositions);
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
+  }
+});
+
+app.post("/newOrder", authMiddleware, async (req, res) => {
+
+  try {
 
     let qty = Number(req.body.qty);
     let price = Number(req.body.price);
 
-    if(!Number.isInteger(qty) || qty <= 0 ||
-       !Number.isFinite(price) || price <= 0){
+    if (!Number.isInteger(qty) || qty <= 0 ||
+      !Number.isFinite(price) || price <= 0) {
       return res.status(400).json({
         message: "Invalid quantity or price"
       });
     }
 
     let holding = await HoldingsModel.findOne({
-      name: req.body.name
+      name: req.body.name,
+      user: req.user.userId
     });
 
-    if(holding){
+    if (holding) {
 
       let totalQty = holding.qty + qty;
 
@@ -341,7 +359,7 @@ app.post("/newOrder",authMiddleware, async(req, res) =>{
 
       await holding.save();
 
-    }else{
+    } else {
 
       let newHolding = new HoldingsModel({
         name: req.body.name,
@@ -350,6 +368,7 @@ app.post("/newOrder",authMiddleware, async(req, res) =>{
         price: price,
         net: "0%",
         day: "0%",
+        user: req.user.userId
       });
 
       await newHolding.save();
@@ -361,6 +380,7 @@ app.post("/newOrder",authMiddleware, async(req, res) =>{
       qty: qty,
       price: price,
       mode: "BUY",
+      user: req.user.userId
     });
 
     await newOrder.save();
@@ -369,7 +389,7 @@ app.post("/newOrder",authMiddleware, async(req, res) =>{
       message: "Buy order successful"
     });
 
-  }catch(error){
+  } catch (error) {
 
     res.status(500).json({
       message: error.message
@@ -379,13 +399,14 @@ app.post("/newOrder",authMiddleware, async(req, res) =>{
 
 });
 
-app.post('/sellOrder', authMiddleware,async(req, res) =>{
+app.post('/sellOrder', authMiddleware, async (req, res) => {
 
   let holding = await HoldingsModel.findOne({
-    name: req.body.name
+    name: req.body.name,
+    user: req.user.userId
   });
 
-  if(!holding){
+  if (!holding) {
     return res.status(404).json({
       message: "Stock not found"
     });
@@ -393,13 +414,13 @@ app.post('/sellOrder', authMiddleware,async(req, res) =>{
 
   let qty = Number(req.body.qty);
 
-  if(!Number.isInteger(qty) || qty <= 0){
+  if (!Number.isInteger(qty) || qty <= 0) {
     return res.status(400).json({
       message: "Invalid quantity"
     });
   }
 
-  if(holding.qty < qty){
+  if (holding.qty < qty) {
     return res.status(400).json({
       message: "Insufficient quantity"
     });
@@ -414,6 +435,7 @@ app.post('/sellOrder', authMiddleware,async(req, res) =>{
     qty: qty,
     price: req.body.price,
     mode: "SELL",
+    user: req.user.userId
   });
 
   await newOrder.save();
@@ -425,10 +447,10 @@ app.post('/sellOrder', authMiddleware,async(req, res) =>{
 });
 
 
-app.listen(PORT, ()=>{
-    console.log("App started");
+app.listen(PORT, () => {
+  console.log("App started");
 
-    mongoose.connect(uri);
-    console.log("DB connected");
+  mongoose.connect(uri);
+  console.log("DB connected");
 
 });
