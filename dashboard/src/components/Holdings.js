@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { VerticalGraph } from "./VerticalGraph";
 
 //import { holdings } from "../data/data";
 
@@ -13,12 +14,56 @@ const Holdings = () => {
         Authorization: localStorage.getItem("token")
       }
     }).then((res) => {
-      console.log(res.data);
+      console.log("Holdings returned by API:", res.data);
       setAllHoldings(res.data);
     }).catch((error) => {
-      console.log("Error fetching holdings:", error);
+      console.log("Error fetching holdings:", error.response?.data);
     });
   }, []);
+
+
+  //const labels = ['January', 'February', 'March', 'April', 'May', 'June', 'July']
+
+  const labels = allHoldings.map((subArray) => subArray["name"]);
+
+  const data = {
+    labels,
+    datasets: [
+      {
+
+        label: "Stock Price",
+        data: allHoldings.map((stock) => stock.price),
+        backgroundColor: 'rgba(255, 99, 132, 0.5)',
+
+      },
+    ],
+  };
+
+  /*export const data = {
+    labels,
+    datasets: [
+      {
+        label: 'Dataset 1',
+        data: labels.map(() => faker.number.int({
+          min: 0,
+          max: 1000
+        })),
+        backgroundColor: 'rgba(255, 99, 132, 0.5)'
+      },
+      {
+        label: 'Dataset 2',
+        data: labels.map(() => faker.number.int({
+          min: 0,
+          max: 1000
+        })),
+        backgroundColor: 'rgba(53, 162, 235, 0.5)'
+      }
+    ]
+  }*/
+
+
+  console.log("All Holdings:", allHoldings);
+  console.log("Chart Data:", data);
 
   return (
     <>
@@ -81,6 +126,7 @@ const Holdings = () => {
           <p>P&L</p>
         </div>
       </div>
+      <VerticalGraph data={data} />
     </>
   );
 };

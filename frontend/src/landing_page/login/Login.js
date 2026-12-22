@@ -1,40 +1,39 @@
-
-import React, { useState } from 'react';
-import './Login.css';
+import React, { useState } from "react";
+import "./Login.css";
 
 function Login() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
 
     const handleSubmit = async (e) => {
-   
-    e.preventDefault();
+        e.preventDefault();
 
-    try {
-        const response = await fetch("http://localhost:3002/login", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                email,
-                password
-            })
-        });
+        try {
+            const response = await fetch("http://localhost:3002/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email,
+                    password
+                })
+            });
 
-        const data = await response.json();
+            const data = await response.json();
 
-        if (response.ok) {
-    localStorage.setItem("token", data.token);
-    console.log("Login successful");
-} else {
-    console.log(data.message);
-}
+            if (response.ok) {
+                localStorage.setItem("token", data.token);
+                console.log("Login successful");
 
-    } catch (error) {
-        console.log("Error:", error);
-    }
-};
+                window.location.href = "http://localhost:3000/holdings";
+            } else {
+                console.log(data.message);
+            }
+        } catch (error) {
+            console.log("Error:", error);
+        }
+    };
 
     return (
         <div className="login-container">
