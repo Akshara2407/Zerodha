@@ -1,3 +1,4 @@
+
 import React, { useState, useContext } from "react";
 import { Link } from "react-router-dom";
 import axios from "axios";
@@ -13,7 +14,7 @@ const BuyActionWindow = ({ uid }) => {
   const handleBuyClick = async () => {
     try {
       const response = await axios.post(
-        "http://localhost:3002/newOrder",
+        `${process.env.REACT_APP_API_URL}/newOrder`,
         {
           name: uid,
           qty: stockQuantity,

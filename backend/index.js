@@ -21,7 +21,13 @@ const uri = process.env.MONGO_URL;
 
 const app = express();
 
-app.use(cors());
+const allowedOrigins = process.env.CLIENT_URLS
+  ? process.env.CLIENT_URLS.split(",")
+  : true;
+
+app.use(cors({
+  origin: allowedOrigins
+}));
 app.use(bodyParser.json());
 
 /*app.get('/addHoldings', async(req, res) =>{
@@ -447,10 +453,14 @@ app.post('/sellOrder', authMiddleware, async (req, res) => {
 });
 
 
-app.listen(PORT, () => {
-  console.log("App started");
+mongoose.connect(uri)
+  .then(() => {
+    console.log("DB connected successfully");
 
-  mongoose.connect(uri);
-  console.log("DB connected");
-
-});
+    app.listen(PORT, () => {
+      console.log(`App started on port ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.log("MongoDB connection failed:", error);
+  });

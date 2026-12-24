@@ -1,3 +1,4 @@
+
 import React, { useState, useContext } from "react";
 import axios from "axios";
 
@@ -12,12 +13,20 @@ const SellActionWindow = ({ uid }) => {
 
   const handleSellClick = async () => {
     try {
-      await axios.post("http://localhost:3002/sellOrder", {
-        name: uid,
-        qty: stockQuantity,
-        price: stockPrice,
-        mode: "SELL",
-      });
+      await axios.post(
+        `${process.env.REACT_APP_API_URL}/sellOrder`,
+        {
+          name: uid,
+          qty: stockQuantity,
+          price: stockPrice,
+          mode: "SELL",
+        },
+        {
+          headers: {
+            Authorization: localStorage.getItem("token")
+          }
+        }
+      );
 
       closeSellWindow();
     } catch (error) {
@@ -43,6 +52,7 @@ const SellActionWindow = ({ uid }) => {
               value={stockQuantity}
             />
           </fieldset>
+
           <fieldset>
             <legend>Price</legend>
             <input
@@ -63,6 +73,7 @@ const SellActionWindow = ({ uid }) => {
           <button className="btn btn-blue" onClick={handleSellClick}>
             Sell
           </button>
+
           <button className="btn btn-grey" onClick={handleCancelClick}>
             Cancel
           </button>

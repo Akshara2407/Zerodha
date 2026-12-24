@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import "./Login.css";
 
@@ -9,16 +10,19 @@ function Login() {
         e.preventDefault();
 
         try {
-            const response = await fetch("http://localhost:3002/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    email,
-                    password
-                })
-            });
+            const response = await fetch(
+                `${process.env.REACT_APP_API_URL}/login`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email,
+                        password
+                    })
+                }
+            );
 
             const data = await response.json();
 
@@ -26,7 +30,8 @@ function Login() {
                 localStorage.setItem("token", data.token);
                 console.log("Login successful");
 
-                window.location.href = "http://localhost:3000/holdings";
+                window.location.href =
+                    `${process.env.REACT_APP_DASHBOARD_URL}/holdings`;
             } else {
                 console.log(data.message);
             }

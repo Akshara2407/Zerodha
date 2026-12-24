@@ -9,7 +9,7 @@ const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
 
   useEffect(() => {
-    axios.get("http://localhost:3002/allHoldings", {
+    axios.get(`${process.env.REACT_APP_API_URL}/allHoldings`, {
       headers: {
         Authorization: localStorage.getItem("token")
       }
