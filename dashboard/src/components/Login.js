@@ -10,13 +10,16 @@ const Login = () => {
     e.preventDefault();
 
     try {
-      const response = await fetch(`${process.env.REACT_APP_API_URL}/login`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ email, password })
-      });
+      const response = await fetch(
+        `${process.env.REACT_APP_API_URL}/login`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email, password })
+        }
+      );
 
       const data = await response.json();
 
@@ -24,45 +27,49 @@ const Login = () => {
         localStorage.setItem("token", data.token);
         window.location.href = "/holdings";
       } else {
-        console.log(data.message);
+        alert(data.message || "Login failed");
       }
+
     } catch (error) {
       console.log("Error:", error);
+      alert("Something went wrong. Please try again.");
     }
   };
 
   return (
-  <div className="login-container">
-    <div className="login-card">
-      <h2>Login to Zerodha</h2>
-      <p>Welcome back! Login to your account.</p>
+    <div className="login-container">
+      <div className="login-card">
+        <h2>Login to Zerodha</h2>
+        <p>Welcome back! Login to your account.</p>
 
-      <form onSubmit={handleSubmit}>
-        <div className="form-group">
-          <label>Email</label>
-          <input
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              placeholder="Enter your email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
 
-        <div className="form-group">
-          <label>Password</label>
-          <input
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
+          <div className="form-group">
+            <label>Password</label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
 
-        <button type="submit">Login</button>
-      </form>
+          <button type="submit">Login</button>
+        </form>
+      </div>
     </div>
-  </div>
-);
+  );
 };
 
 export default Login;

@@ -1,11 +1,14 @@
 
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './Signup.css';
 
 function Signup() {
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -30,8 +33,16 @@ function Signup() {
 
             console.log(data);
 
+            if (response.ok) {
+                
+                navigate("/login");
+            } else {
+                alert(data.message || "Registration failed");
+            }
+
         } catch (error) {
             console.log("Error:", error);
+            alert("Something went wrong. Please try again.");
         }
     };
 

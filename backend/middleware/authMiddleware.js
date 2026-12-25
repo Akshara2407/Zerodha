@@ -1,13 +1,19 @@
+
 const jwt = require("jsonwebtoken");
 
 const authMiddleware = (req, res, next) => {
-    const token = req.headers.authorization;
+    const authHeader = req.headers.authorization;
 
-    if (!token) {
+    if (!authHeader) {
         return res.status(401).json({
             message: "Access denied. No token provided."
         });
     }
+
+    // Support both raw JWT and Bearer token formats
+    const token = authHeader.startsWith("Bearer ")
+        ? authHeader.split(" ")[1]
+        : authHeader;
 
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -17,7 +23,8 @@ const authMiddleware = (req, res, next) => {
         next();
 
     } catch (error) {
-         console.log("JWT verification error:", error.message);
+        console.log("JWT verification error:", error.message);
+
         return res.status(401).json({
             message: "Invalid or expired token"
         });
