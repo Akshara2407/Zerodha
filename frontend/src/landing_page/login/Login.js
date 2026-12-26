@@ -1,5 +1,6 @@
 
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import "./Login.css";
 
 function Login() {
@@ -33,10 +34,11 @@ function Login() {
                 window.location.href =
                     `${process.env.REACT_APP_DASHBOARD_URL}/holdings`;
             } else {
-                console.log(data.message);
+                alert(data.message || "Invalid email or password");
             }
         } catch (error) {
             console.log("Error:", error);
+            alert("Something went wrong. Please try again.");
         }
     };
 
@@ -54,6 +56,7 @@ function Login() {
                             placeholder="Enter your email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
+                            required
                         />
                     </div>
 
@@ -64,11 +67,16 @@ function Login() {
                             placeholder="Enter your password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            required
                         />
                     </div>
 
                     <button type="submit">Login</button>
                 </form>
+
+                <p className="signup-link">
+                    Don't have an account? <Link to="/signup">Sign Up</Link>
+                </p>
             </div>
         </div>
     );

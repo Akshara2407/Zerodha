@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import './Signup.css';
 
 function Signup() {
@@ -31,10 +31,10 @@ function Signup() {
 
             const data = await response.json();
 
-            console.log(data);
-
             if (response.ok) {
-                
+                navigate("/login");
+            } else if (response.status === 409) {
+                alert("You already have an account. Please login.");
                 navigate("/login");
             } else {
                 alert(data.message || "Registration failed");
@@ -60,6 +60,7 @@ function Signup() {
                             placeholder="Enter your username"
                             value={username}
                             onChange={(e) => setUsername(e.target.value)}
+                            required
                         />
                     </div>
 
@@ -70,6 +71,7 @@ function Signup() {
                             placeholder="Enter your email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
+                            required
                         />
                     </div>
 
@@ -80,11 +82,16 @@ function Signup() {
                             placeholder="Enter your password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
+                            required
                         />
                     </div>
 
                     <button type="submit">Register</button>
                 </form>
+
+                <p className="login-link">
+                    Already have an account? <Link to="/login">Login</Link>
+                </p>
             </div>
         </div>
     );
