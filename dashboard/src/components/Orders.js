@@ -1,22 +1,20 @@
 
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../api";
 import { Link } from "react-router-dom";
 
 const Orders = () => {
   const [allOrders, setAllOrders] = useState([]);
 
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_URL}/allOrders`, {
-      headers: {
-        Authorization: localStorage.getItem("token")
-      }
-    }).then((res) => {
-      console.log(res.data);
-      setAllOrders(res.data);
-    }).catch((error) => {
-      console.log("Error fetching orders:", error);
-    });
+    api.get("/allOrders")
+      .then((res) => {
+        console.log(res.data);
+        setAllOrders(res.data);
+      })
+      .catch((error) => {
+        console.log("Error fetching orders:", error);
+      });
   }, []);
 
   return (

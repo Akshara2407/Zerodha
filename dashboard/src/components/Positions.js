@@ -1,22 +1,20 @@
 
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import api from "../api";
 //import { positions } from "../data/data";
 
 const Positions = () => {
   const [allPositions, setAllPositions] = useState([]);
 
   useEffect(() => {
-    axios.get(`${process.env.REACT_APP_API_URL}/allPositions`, {
-      headers: {
-        Authorization: localStorage.getItem("token")
-      }
-    }).then((res) => {
-      console.log(res.data);
-      setAllPositions(res.data);
-    }).catch((error) => {
-      console.log("Error fetching positions:", error);
-    });
+    api.get("/allPositions")
+      .then((res) => {
+        console.log(res.data);
+        setAllPositions(res.data);
+      })
+      .catch((error) => {
+        console.log("Error fetching positions:", error);
+      });
   }, []);
 
   return (
