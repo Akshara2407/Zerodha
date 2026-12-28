@@ -9,6 +9,15 @@ It includes user authentication, a trading dashboard, stock holdings, positions,
 
 **Live Demo:** https://zerodha-frontend-ualm.onrender.com
 
+## Project Overview
+
+This project is a stock trading platform clone developed using the MERN stack.
+
+Users can create an account, log in securely, and access a trading dashboard. The dashboard allows users to view their stock holdings, positions, and order history. Users can also perform buy and sell operations.
+
+The project helped me understand frontend and backend integration, REST APIs, database operations, and JWT-based authentication.
+
+
 
 
 ## Features
