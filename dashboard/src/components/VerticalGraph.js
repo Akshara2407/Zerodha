@@ -1,3 +1,4 @@
+
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -6,9 +7,9 @@ import {
   Title,
   Tooltip,
   Legend
-} from 'chart.js'
-import { Bar } from 'react-chartjs-2'
+} from 'chart.js';
 
+import { Bar } from 'react-chartjs-2';
 
 ChartJS.register(
   CategoryScale,
@@ -17,7 +18,7 @@ ChartJS.register(
   Title,
   Tooltip,
   Legend
-)
+);
 
 export const options = {
   responsive: true,
@@ -27,12 +28,10 @@ export const options = {
     },
     title: {
       display: true,
-      text: 'Holdings'
+      text: 'Profit / Loss by Stock'
     }
   }
-}
-
-
+};
 
 export function VerticalGraph({ data }) {
   return (
@@ -40,5 +39,5 @@ export function VerticalGraph({ data }) {
       options={options}
       data={data}
     />
-  )
+  );
 }
