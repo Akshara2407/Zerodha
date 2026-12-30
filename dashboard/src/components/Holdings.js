@@ -72,9 +72,23 @@ const data = {
   console.log("All Holdings:", allHoldings);
   console.log("Chart Data:", data);
 
+    if (loading) {
+    return <h3 className="title">Loading holdings...</h3>;
+  }
+
+  if (error) {
+  return <h3 className="title">Unable to load holdings. Please try again.</h3>;
+}
+
+  if (allHoldings.length === 0) {
+  return <h3 className="title">You don't have any holdings yet.</h3>;
+}
+
+
+
   return (
     <>
-      <h3 className="title">Holdings ({allHoldings.length})</h3>
+    
 
       <div className="order-table">
         <table>
