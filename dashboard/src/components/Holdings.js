@@ -7,17 +7,23 @@ import { VerticalGraph } from "./VerticalGraph";
 
 const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  useEffect(() => {
-    api.get("/allHoldings")
-      .then((res) => {
-        console.log("Holdings returned by API:", res.data);
-        setAllHoldings(res.data);
-      })
-      .catch((error) => {
-        console.log("Error fetching holdings:", error.response?.data);
-      });
-  }, []);
+ useEffect(() => {
+  api.get("/allHoldings")
+    .then((res) => {
+      console.log("Holdings returned by API:", res.data);
+      setAllHoldings(res.data);
+    })
+   .catch((error) => {
+  console.log("Error fetching holdings:", error.response?.data);
+  setError(true);
+})
+    .finally(() => {
+      setLoading(false);
+    });
+}, []);
 
   const labels = allHoldings.map((stock) => stock.name);
 
