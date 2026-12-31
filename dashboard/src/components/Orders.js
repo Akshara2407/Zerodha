@@ -11,7 +11,7 @@ const Orders = () => {
   useEffect(() => {
     api.get("/allOrders")
       .then((res) => {
-        console.log(res.data);
+        console.log("Orders returned by API:", res.data);
         setAllOrders(res.data);
       })
       .catch((error) => {
@@ -23,11 +23,27 @@ const Orders = () => {
       });
   }, []);
 
+  if (loading) {
+    return (
+      <div className="orders">
+        <h3>Loading orders...</h3>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="orders">
+        <h3>Unable to load orders. Please try again.</h3>
+      </div>
+    );
+  }
+
   return (
     <div className="orders">
       {allOrders.length === 0 ? (
         <div className="no-orders">
-          <p>You haven't placed any orders today</p>
+          <p>You haven't placed any orders yet.</p>
           <Link to={"/"} className="btn">
             Get started
           </Link>
