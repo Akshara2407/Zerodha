@@ -5,6 +5,8 @@ import { Link } from "react-router-dom";
 
 const Orders = () => {
   const [allOrders, setAllOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     api.get("/allOrders")
@@ -14,6 +16,10 @@ const Orders = () => {
       })
       .catch((error) => {
         console.log("Error fetching orders:", error);
+        setError(true);
+      })
+      .finally(() => {
+        setLoading(false);
       });
   }, []);
 
