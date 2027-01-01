@@ -9,7 +9,7 @@ const BuyActionWindow = ({ uid }) => {
   const [stockQuantity, setStockQuantity] = useState(1);
   const [stockPrice, setStockPrice] = useState(0.0);
 
-  const { closeBuyWindow } = useContext(GeneralContext);
+  const { closeBuyWindow, showNotification } = useContext(GeneralContext);
 
   const handleBuyClick = async () => {
     try {
@@ -28,10 +28,18 @@ const BuyActionWindow = ({ uid }) => {
         }
       );
 
-      console.log(response.data.message);
       closeBuyWindow();
+      showNotification(
+        response.data.message || "Buy order placed successfully!",
+        "success"
+      );
     } catch (error) {
       console.log("Buy failed:", error.response?.data || error.message);
+
+      showNotification(
+        error.response?.data?.message || "Buy order failed. Please try again.",
+        "error"
+      );
     }
   };
 

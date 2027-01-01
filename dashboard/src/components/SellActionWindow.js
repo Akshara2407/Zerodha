@@ -9,11 +9,11 @@ const SellActionWindow = ({ uid }) => {
   const [stockQuantity, setStockQuantity] = useState(1);
   const [stockPrice, setStockPrice] = useState(0.0);
 
-  const { closeSellWindow } = useContext(GeneralContext);
+  const { closeSellWindow, showNotification } = useContext(GeneralContext);
 
   const handleSellClick = async () => {
     try {
-      await axios.post(
+      const response = await axios.post(
         `${process.env.REACT_APP_API_URL}/sellOrder`,
         {
           name: uid,
@@ -23,14 +23,22 @@ const SellActionWindow = ({ uid }) => {
         },
         {
           headers: {
-            Authorization: localStorage.getItem("token")
-          }
+            Authorization: localStorage.getItem("token"),
+          },
         }
       );
 
       closeSellWindow();
+
+      showNotification(
+        response.data.message || "Sell order placed successfully!",
+        "success"
+      );
     } catch (error) {
-      alert(error.response?.data?.message || "Sell order failed");
+      showNotification(
+        error.response?.data?.message || "Sell order failed. Please try again.",
+        "error"
+      );
     }
   };
 
